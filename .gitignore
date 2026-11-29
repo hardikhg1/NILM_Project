@@ -1,0 +1,38 @@
+# ── Large data files — never push these to GitHub ─────────────────────────
+data/raw/
+data/processed/
+
+# ── Python cache ───────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# ── Jupyter checkpoints ────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── Virtual environments ───────────────────────────────────────────────────
+venv/
+env/
+.env/
+
+# ── IDE files ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+
+# ── OS files ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Trained model binaries (large) ────────────────────────────────────────
+results/models/*.pkl
+
+# ── Keep results CSVs and plots (good for portfolio) ──────────────────────
+# results/metrics.csv    <-- tracked
+# results/predictions.csv <-- tracked
+# results/plots/         <-- tracked
+
