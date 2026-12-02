@@ -1,0 +1,33 @@
+window_min,appliance,model,f1,mae,energy_error_pct,kwh_actual,kwh_predicted
+5,fridge,Random Forest,0.9987,2.77,0.08,15.546,15.558
+5,fridge,XGBoost,1.0,2.66,0.04,15.546,15.54
+5,kettle,Random Forest,1.0,0.56,2.03,6.225,6.0986
+5,kettle,XGBoost,1.0,0.56,2.03,6.225,6.0986
+5,microwave,Random Forest,1.0,0.22,0.96,2.0299,2.0105
+5,microwave,XGBoost,1.0,0.22,0.96,2.0299,2.0105
+5,washing_machine,Random Forest,1.0,1.44,34.15,1.3667,0.9
+5,washing_machine,XGBoost,0.9944,1.47,34.15,1.3667,0.9
+10,fridge,Random Forest,0.9989,2.76,0.13,15.546,15.5655
+10,fridge,XGBoost,1.0,2.66,0.04,15.546,15.54
+10,kettle,Random Forest,1.0,0.56,2.03,6.225,6.0986
+10,kettle,XGBoost,1.0,0.56,2.03,6.225,6.0986
+10,microwave,Random Forest,1.0,0.22,0.96,2.0299,2.0105
+10,microwave,XGBoost,0.9901,0.35,1.02,2.0299,2.0507
+10,washing_machine,Random Forest,1.0,1.44,34.15,1.3667,0.9
+10,washing_machine,XGBoost,0.9944,1.47,34.15,1.3667,0.9
+20,fridge,Random Forest,0.9987,2.78,0.09,15.5399,15.5535
+20,fridge,XGBoost,1.0,2.66,0.04,15.5399,15.534
+20,kettle,Random Forest,1.0,0.56,2.03,6.225,6.0986
+20,kettle,XGBoost,0.9926,0.84,0.58,6.225,6.189
+20,microwave,Random Forest,1.0,0.22,0.96,2.0299,2.0105
+20,microwave,XGBoost,0.99,0.35,0.96,2.0299,2.0105
+20,washing_machine,Random Forest,1.0,1.44,34.15,1.3667,0.9
+20,washing_machine,XGBoost,0.9917,1.49,33.05,1.3667,0.915
+30,fridge,Random Forest,0.999,2.75,0.09,15.534,15.5475
+30,fridge,XGBoost,1.0,2.66,0.04,15.534,15.528
+30,kettle,Random Forest,1.0,0.57,2.03,6.225,6.0986
+30,kettle,XGBoost,0.9926,0.84,0.58,6.225,6.189
+30,microwave,Random Forest,1.0,0.22,0.96,2.0299,2.0105
+30,microwave,XGBoost,0.9802,0.47,1.02,2.0299,2.0507
+30,washing_machine,Random Forest,0.9972,1.46,34.51,1.3667,0.895
+30,washing_machine,XGBoost,0.9945,1.47,33.41,1.3667,0.91
