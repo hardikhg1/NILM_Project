@@ -51,16 +51,48 @@ ON_THRESHOLDS = {
     "washing_machine": 100,   # Washing machine above 100 W = active cycle
 }
 
-# Typical ON wattage — median power when appliance is confirmed ON in REFIT House 2.
-# Used by the Combinatorial Optimization model.
-TYPICAL_WATTS = {
+# Default typical ON wattage (fallback if not computed from training data)
+DEFAULT_TYPICAL_WATTS = {
     "fridge":          90,
-    "kettle":          2335,
-    "microwave":       588,
+    "kettle":          2800,
+    "microwave":       1200,
     "washing_machine": 400,
 }
 
+TYPICAL_WATTS = DEFAULT_TYPICAL_WATTS.copy()
+
 APPLIANCES = list(ON_THRESHOLDS.keys())
+
+
+def compute_typical_watts(train_df: pd.DataFrame) -> dict:
+    """
+    Estimate each appliance's typical ON wattage from the TRAINING split only
+    (median power when state == 1), avoiding any test-set data leakage.
+    """
+    watts = {}
+    for app in APPLIANCES:
+        state_col = f"{app}_state"
+        if app in train_df.columns and state_col in train_df.columns:
+            on_vals = train_df.loc[train_df[state_col] == 1, app]
+            if len(on_vals) > 0:
+                watts[app] = round(float(on_vals.median()), 1)
+                continue
+        watts[app] = DEFAULT_TYPICAL_WATTS[app]
+    return watts
+
+
+def load_typical_watts(config_path: Path = None) -> dict:
+    """Load typical ON wattages from processed config.json, or return defaults."""
+    for candidate in ([config_path] if config_path else []) + [
+        ROOT / "results" / "config.json",
+        PROCESSED_DIR / "config.json",
+    ]:
+        if candidate and candidate.exists():
+            with open(candidate) as f:
+                data = json.load(f)
+            if "TYPICAL_WATTS" in data:
+                return data["TYPICAL_WATTS"]
+    return DEFAULT_TYPICAL_WATTS.copy()
 
 
 # ── Helper functions ───────────────────────────────────────────────────────
@@ -179,6 +211,11 @@ def prepare_data(raw_csv: Path = None) -> tuple:
     df          = load_and_resample(raw_csv)
     df          = add_on_off_labels(df)
     train, test = chrono_split(df)
+    typical_watts = compute_typical_watts(train)
+
+    print("\nTypical ON wattage (median from train split):")
+    for app, w in typical_watts.items():
+        print(f"  {app:<20}  {w:>6.1f} W")
 
     # Save splits
     df.to_csv(PROCESSED_DIR    / "clean_data.csv")
@@ -188,7 +225,7 @@ def prepare_data(raw_csv: Path = None) -> tuple:
     # Save config so other scripts know thresholds & mappings
     config = {
         "ON_THRESHOLDS": ON_THRESHOLDS,
-        "TYPICAL_WATTS": TYPICAL_WATTS,
+        "TYPICAL_WATTS": typical_watts,
         "APPLIANCES":    APPLIANCES,
         "REFIT_COL_MAP": REFIT_COL_MAP,
     }

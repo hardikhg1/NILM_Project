@@ -35,17 +35,13 @@ import joblib
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 
+try:
+    from src.data_prep import TYPICAL_WATTS
+except ImportError:
+    from data_prep import TYPICAL_WATTS
+
 ROOT       = Path(__file__).parent.parent
 MODELS_DIR = ROOT / "results" / "models"
-
-# Typical ON wattage per appliance (median-when-ON from REFIT House 2).
-# Used by the CO model and for converting predicted state -> predicted watts.
-TYPICAL_WATTS = {
-    "fridge":          90,
-    "kettle":          2335,
-    "microwave":       588,
-    "washing_machine": 400,
-}
 
 
 # ══════════════════════════════════════════════════════════════════════════════

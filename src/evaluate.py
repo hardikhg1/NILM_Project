@@ -27,15 +27,13 @@ from pathlib import Path
 
 from sklearn.metrics import f1_score, mean_absolute_error
 
+try:
+    from src.data_prep import TYPICAL_WATTS
+except ImportError:
+    from data_prep import TYPICAL_WATTS
+
 ROOT        = Path(__file__).parent.parent
 RESULTS_DIR = ROOT / "results"
-
-TYPICAL_WATTS = {
-    "fridge":          90,
-    "kettle":          2335,
-    "microwave":       588,
-    "washing_machine": 400,
-}
 
 
 # ── Per-appliance, per-model metric computation ────────────────────────────
@@ -45,6 +43,7 @@ def evaluate_appliance(
     y_pred_state:  pd.Series,
     true_watts:    pd.Series,
     appliance:     str,
+    on_watts:      dict = None,
 ) -> dict:
     """
     Compute F1, MAE and energy error for one (appliance, model) pair.
@@ -53,12 +52,14 @@ def evaluate_appliance(
         y_true_state : actual ON/OFF labels  (0 or 1)
         y_pred_state : predicted ON/OFF labels (0 or 1)
         true_watts   : actual power readings in watts
-        appliance    : name used to look up TYPICAL_WATTS
+        appliance    : name used to look up typical ON wattage
+        on_watts     : optional {appliance: watts} dict (defaults to TYPICAL_WATTS)
 
     Returns:
         dict with keys: f1, mae, energy_error_pct, kwh_actual, kwh_predicted
     """
-    on_w = TYPICAL_WATTS.get(appliance, 100)
+    watts_map = on_watts or TYPICAL_WATTS
+    on_w = watts_map.get(appliance, 100)
 
     # F1
     f1 = f1_score(y_true_state, y_pred_state, zero_division=0)
@@ -84,6 +85,7 @@ def evaluate_appliance(
 def evaluate_all(
     predictions: dict,
     test_df:     pd.DataFrame,
+    on_watts:    dict = None,
 ) -> pd.DataFrame:
     """
     Evaluate all (appliance, model) combinations.
@@ -91,10 +93,12 @@ def evaluate_all(
     Args:
         predictions : {appliance: {model_name: pd.Series of predicted 0/1}}
         test_df     : test DataFrame with actual states and power readings
+        on_watts    : optional {appliance: watts} dict
 
     Returns:
         DataFrame with one row per (appliance, model).
     """
+    watts_map = on_watts or TYPICAL_WATTS
     rows = []
     for app, model_preds in predictions.items():
         true_state = test_df.get(f"{app}_state", pd.Series(dtype=float))
@@ -108,9 +112,9 @@ def evaluate_all(
             common = true_state.index.intersection(pred_state.index)
             y_true = true_state.loc[common]
             y_pred = pred_state.loc[common]
-            w_true = true_watts.loc[common] if not true_watts.empty else y_true * TYPICAL_WATTS.get(app, 0)
+            w_true = true_watts.loc[common] if not true_watts.empty else y_true * watts_map.get(app, 0)
 
-            metrics = evaluate_appliance(y_true, y_pred, w_true, app)
+            metrics = evaluate_appliance(y_true, y_pred, w_true, app, on_watts=watts_map)
             rows.append({"appliance": app, "model": model_name, **metrics})
 
     return pd.DataFrame(rows)

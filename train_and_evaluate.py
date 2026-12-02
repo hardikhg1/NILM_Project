@@ -31,9 +31,9 @@ import pandas as pd
 
 from src.features  import make_features
 from src.models    import (combinatorial_optimization, train_models,
-                            save_models, TYPICAL_WATTS)
+                            save_models)
 from src.evaluate  import (evaluate_all, print_results_table, save_results)
-from src.data_prep import prepare_data, APPLIANCES
+from src.data_prep import prepare_data, load_typical_watts, APPLIANCES
 
 PROCESSED_DIR = Path("data/processed")
 RESULTS_DIR   = Path("results")
@@ -57,7 +57,7 @@ def main():
     # ── 0. Make sure processed data exists ────────────────────────────────
     ensure_processed_data()
 
-    # ── 1. Load splits ────────────────────────────────────────────────────
+    # ── 1. Load splits & typical wattages ─────────────────────────────────
     print("\n[1] Loading processed splits ...")
     train_df = pd.read_csv(
         PROCESSED_DIR / "train.csv",
@@ -67,7 +67,9 @@ def main():
         PROCESSED_DIR / "test.csv",
         parse_dates=["timestamp"], index_col="timestamp",
     )
+    typical_watts = load_typical_watts(PROCESSED_DIR / "config.json")
     print(f"    Train : {len(train_df):,} rows | Test : {len(test_df):,} rows")
+    print(f"    Typical watts (from train): {typical_watts}")
 
     # ── 2. Feature engineering ────────────────────────────────────────────
     print("\n[2] Building feature matrices ...")
@@ -83,7 +85,7 @@ def main():
 
     # ── 3. Combinatorial Optimization ────────────────────────────────────
     print("\n[3] Running Combinatorial Optimization ...")
-    co_preds = combinatorial_optimization(test_aligned["total"])
+    co_preds = combinatorial_optimization(test_aligned["total"], on_watts=typical_watts)
     print(f"    CO prediction shape : {co_preds.shape}")
 
     # ── 4. Random Forest & XGBoost ────────────────────────────────────────
@@ -120,7 +122,7 @@ def main():
 
     # ── 6. Evaluate ───────────────────────────────────────────────────────
     print("\n[6] Evaluating ...")
-    results_df = evaluate_all(all_predictions, test_aligned)
+    results_df = evaluate_all(all_predictions, test_aligned, on_watts=typical_watts)
     print_results_table(results_df)
 
     # ── 7. Save results ───────────────────────────────────────────────────
@@ -128,6 +130,8 @@ def main():
     RESULTS_DIR.mkdir(exist_ok=True)
     pred_df = save_results(results_df, all_predictions, test_aligned)
     save_models(ml_models)
+    with open(RESULTS_DIR / "config.json", "w") as f:
+        json.dump({"TYPICAL_WATTS": typical_watts}, f, indent=2)
 
     # ── 8. Feature importances ────────────────────────────────────────────
     print("\n[8] Top-5 Random Forest feature importances:")
