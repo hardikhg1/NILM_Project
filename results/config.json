@@ -1,0 +1,8 @@
+{
+  "TYPICAL_WATTS": {
+    "fridge": 90.0,
+    "kettle": 2710.5,
+    "microwave": 1206.3,
+    "washing_machine": 300.0
+  }
+}

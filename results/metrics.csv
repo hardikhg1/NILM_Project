@@ -1,0 +1,13 @@
+appliance,model,f1,mae,energy_error_pct,kwh_actual,kwh_predicted
+fridge,Comb. Optimization,0.6001,49.76,47.89,15.546,22.9905
+fridge,Random Forest,0.9989,2.76,0.13,15.546,15.5655
+fridge,XGBoost,1.0,2.66,0.04,15.546,15.54
+kettle,Comb. Optimization,1.0,0.56,2.03,6.225,6.0986
+kettle,Random Forest,1.0,0.56,2.03,6.225,6.0986
+kettle,XGBoost,1.0,0.56,2.03,6.225,6.0986
+microwave,Comb. Optimization,0.8333,2.7,38.66,2.0299,2.8147
+microwave,Random Forest,1.0,0.22,0.96,2.0299,2.0105
+microwave,XGBoost,0.9901,0.35,1.02,2.0299,2.0507
+washing_machine,Comb. Optimization,0.0946,42.84,917.44,1.3667,13.905
+washing_machine,Random Forest,1.0,1.44,34.15,1.3667,0.9
+washing_machine,XGBoost,0.9944,1.47,34.15,1.3667,0.9

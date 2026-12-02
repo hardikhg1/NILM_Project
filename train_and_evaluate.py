@@ -135,16 +135,22 @@ def main():
 
     # ── 8. Feature importances ────────────────────────────────────────────
     print("\n[8] Top-5 Random Forest feature importances:")
+    imp_rows = []
     for app, models in ml_models.items():
         rf = models.get("Random Forest")
         if rf is None:
             continue
-        import pandas as _pd
-        imp = _pd.Series(rf.feature_importances_,
-                         index=X_train.columns).sort_values(ascending=False)
+        imp = pd.Series(rf.feature_importances_,
+                        index=X_train.columns).sort_values(ascending=False)
+        for feat, val in imp.items():
+            imp_rows.append({"appliance": app, "feature": feat, "importance": round(float(val), 4)})
         print(f"\n  {app}:")
         for feat, val in imp.head(5).items():
             print(f"    {feat:<12}  {val:.3f}")
+
+    if imp_rows:
+        pd.DataFrame(imp_rows).to_csv(RESULTS_DIR / "feature_importances.csv", index=False)
+        print(f"\n[OK] Saved: results/feature_importances.csv")
 
     print(f"\n{sep}")
     print("PIPELINE COMPLETE")
